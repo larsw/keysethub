@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: keyset-hub
+
+keyset-hub:
+  refresh-interval: PT1H # ISO-8601 duration format (1 hour default)
+  oidc-providers:
+    - name: google
+      url: https://accounts.google.com/.well-known/openid-configuration
+    - name: microsoft
+      url: https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration
+
+logging:
+  level:
+    io.github.larsw.keysethub: DEBUG

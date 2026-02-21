@@ -33,6 +33,7 @@ class OidcDiscoveryServiceTest : FunSpec({
         val jwkSet = TestJwkData.generateJwkSet(3, "test")
         val baseUrl = wireMockServer.baseUrl()
 
+        // Stubs OpenID configuration endpoint with JWKS endpoint
         wireMockServer.stubFor(
             get(urlEqualTo("/.well-known/openid-configuration"))
                 .willReturn(
@@ -41,6 +42,7 @@ class OidcDiscoveryServiceTest : FunSpec({
                         .withBody(TestJwkData.createOpenIdConfigResponse("$baseUrl/jwks"))
                 )
         )
+        // Stubs JWKS endpoint with generated JWK set
         wireMockServer.stubFor(
             get(urlEqualTo("/jwks"))
                 .willReturn(
@@ -63,6 +65,7 @@ class OidcDiscoveryServiceTest : FunSpec({
         providerJwks.jwkSet.keys.size shouldBe 3
     }
 
+    // Returns error when well‑known endpoint fetch fails
     test("fetchJwks should return OpenIdConfigFetchError when well-known endpoint fails") {
         val baseUrl = wireMockServer.baseUrl()
 
@@ -89,6 +92,7 @@ class OidcDiscoveryServiceTest : FunSpec({
         error.message shouldContain "Failed to fetch OpenID configuration"
     }
 
+    // Returns ParseError when jwks\_uri is missing from config
     test("fetchJwks should return ParseError when jwks_uri is missing from config") {
         val baseUrl = wireMockServer.baseUrl()
 
@@ -114,6 +118,7 @@ class OidcDiscoveryServiceTest : FunSpec({
         error.message shouldContain "does not contain jwks_uri"
     }
 
+    // Returns error when JWKS endpoint returns error
     test("fetchJwks should return JwksEndpointFetchError when JWKS endpoint fails") {
         val baseUrl = wireMockServer.baseUrl()
 
@@ -148,6 +153,7 @@ class OidcDiscoveryServiceTest : FunSpec({
         error.message shouldContain "Failed to fetch JWKS"
     }
 
+    // Returns parse error when JWKS response is invalid JSON
     test("fetchJwks should return ParseError when JWKS response is invalid JSON") {
         val baseUrl = wireMockServer.baseUrl()
 

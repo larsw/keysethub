@@ -27,6 +27,9 @@ class JwksControllerIntegrationTest(
     companion object {
         private val wireMockServer = WireMockServer(wireMockConfig().dynamicPort())
 
+        /**
+         * Configures dynamic properties and WireMock stubs for providers
+         */
         @JvmStatic
         @DynamicPropertySource
         fun configureProperties(registry: DynamicPropertyRegistry) {
@@ -51,6 +54,7 @@ class JwksControllerIntegrationTest(
                             .withBody(TestJwkData.createOpenIdConfigResponse("$baseUrl/provider1/jwks"))
                     )
             )
+            // Stubs JWKS endpoint for provider one
             wireMockServer.stubFor(
                 get(urlEqualTo("/provider1/jwks"))
                     .willReturn(
@@ -69,6 +73,7 @@ class JwksControllerIntegrationTest(
                             .withBody(TestJwkData.createOpenIdConfigResponse("$baseUrl/provider2/jwks"))
                     )
             )
+            // Mocks JWKS endpoint for provider two
             wireMockServer.stubFor(
                 get(urlEqualTo("/provider2/jwks"))
                     .willReturn(
@@ -90,6 +95,7 @@ class JwksControllerIntegrationTest(
             wireMockServer.stop()
         }
 
+        // Verifies merged JWK set endpoint with content assertions
         test("GET /oauth2/jwks should return merged JWK set with correct content type") {
             webTestClient.get()
                 .uri("/oauth2/jwks")
@@ -105,6 +111,7 @@ class JwksControllerIntegrationTest(
                 }
         }
 
+        // Validates provider list endpoint with expected names
         test("GET /oauth2/providers should return list of provider names") {
             webTestClient.get()
                 .uri("/oauth2/providers")
@@ -117,6 +124,7 @@ class JwksControllerIntegrationTest(
                 }
         }
 
+        // Retrieves and validates JWK set for specific provider
         test("GET /oauth2/jwks/{providerName} should return JWK set for specific provider") {
             webTestClient.get()
                 .uri("/oauth2/jwks/test-provider-1")
@@ -131,6 +139,7 @@ class JwksControllerIntegrationTest(
                 }
         }
 
+        // Verifies JWK set retrieval for unknown provider returns 404
         test("GET /oauth2/jwks/{providerName} should return 404 for unknown provider") {
             webTestClient.get()
                 .uri("/oauth2/jwks/unknown-provider")
@@ -138,6 +147,7 @@ class JwksControllerIntegrationTest(
                 .expectStatus().isNotFound
         }
 
+        // Verifies health endpoint returns expected status and metrics
         test("GET /health should return UP status when providers are loaded") {
             webTestClient.get()
                 .uri("/health")
@@ -153,6 +163,7 @@ class JwksControllerIntegrationTest(
                 }
         }
 
+        // Verifies cache statistics endpoint returns expected values
         test("GET /admin/stats should return cache statistics") {
             webTestClient.get()
                 .uri("/admin/stats")
@@ -167,6 +178,7 @@ class JwksControllerIntegrationTest(
                 }
         }
 
+        // Verifies fetch attempt history is returned successfully
         test("GET /admin/fetch-attempts should return fetch attempt history") {
             webTestClient.get()
                 .uri("/admin/fetch-attempts")

@@ -1,14 +1,12 @@
-spring:
-  application:
-    name: keyset-hub
-
 keyset-hub:
-  refresh-interval: PT5M  # ISO-8601 duration format (5 minutes default)
+  refresh-interval: PT1H  # ISO-8601 duration format (1 hour default)
   oidc-providers:
     - name: google
       well-known-url: https://accounts.google.com/.well-known/openid-configuration
     - name: microsoft
       well-known-url: https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration
+    - name: github-actions
+      well-known-url: https://token.actions.githubusercontent.com/.well-known/openid-configuration
 
 # Resilience4j configuration
 resilience4j:

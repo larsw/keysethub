@@ -50,8 +50,23 @@ class JwksAggregatorService(
         properties.oidcProviders.parMap { provider ->
             logger.debug("Fetching JWKS for provider: {}", provider.name)
 
-            discoveryService.fetchJwks(provider)
-                .onRight { providerJwks ->
+            discoveryService.fetchJwks(provider).fold(
+                ifLeft = { error ->
+                    cache.recordFetchAttempt(
+                        FetchAttempt(
+                            providerName = provider.name,
+                            timestamp = Instant.now(),
+                            success = false,
+                            errorMessage = error.message
+                        )
+                    )
+                    logger.warn(
+                        "Failed to refresh JWKS for provider: {}. Error: {}. Keeping previous cached values.",
+                        provider.name,
+                        error.message
+                    )
+                },
+                ifRight = { providerJwks ->
                     cache.updateProvider(providerJwks)
                     cache.recordFetchAttempt(
                         FetchAttempt(
@@ -67,21 +82,7 @@ class JwksAggregatorService(
                         providerJwks.jwkSet.keys.size
                     )
                 }
-                .onLeft { error ->
-                    cache.recordFetchAttempt(
-                        FetchAttempt(
-                            providerName = provider.name,
-                            timestamp = Instant.now(),
-                            success = false,
-                            errorMessage = error.message
-                        )
-                    )
-                    logger.warn(
-                        "Failed to refresh JWKS for provider: {}. Error: {}. Keeping previous cached values.",
-                        provider.name,
-                        error.message
-                    )
-                }
+            )
         }
 
         val stats = cache.getCacheStats()

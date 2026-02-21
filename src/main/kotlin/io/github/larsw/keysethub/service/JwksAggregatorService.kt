@@ -1,5 +1,6 @@
 package io.github.larsw.keysethub.service
 
+import arrow.core.Option
 import arrow.fx.coroutines.parMap
 import com.nimbusds.jose.jwk.JWKSet
 import io.github.larsw.keysethub.config.KeysetHubProperties
@@ -93,6 +94,14 @@ class JwksAggregatorService(
 
     suspend fun getMergedJwkSet(): JWKSet {
         return cache.getMergedJwkSet()
+    }
+
+    suspend fun getProviderJwkSet(providerName: String): Option<JWKSet> {
+        return cache.getProviderJwks(providerName).map { it.jwkSet }
+    }
+
+    suspend fun getProviderNames(): List<String> {
+        return cache.getProviderNames()
     }
 
     suspend fun getCacheStats(): CacheStats {

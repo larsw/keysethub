@@ -3,13 +3,66 @@ spring:
     name: keyset-hub
 
 keyset-hub:
-  refresh-interval: PT1H # ISO-8601 duration format (1 hour default)
+  refresh-interval: PT5M  # ISO-8601 duration format (5 minutes default)
   oidc-providers:
     - name: google
-      url: https://accounts.google.com/.well-known/openid-configuration
+      well-known-url: https://accounts.google.com/.well-known/openid-configuration
     - name: microsoft
-      url: https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration
+      well-known-url: https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration
+
+# Resilience4j configuration
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: PT30S
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        record-exceptions:
+          - java.io.IOException
+          - java.net.ConnectException
+          - org.springframework.web.reactive.function.client.WebClientResponseException
+    instances:
+      oidcDiscovery:
+        base-config: default
+      jwksFetch:
+        base-config: default
+
+  retry:
+    configs:
+      default:
+        max-attempts: 3
+        wait-duration: PT1S
+        exponential-backoff-multiplier: 2
+        exponential-max-wait-duration: PT10S
+        retry-exceptions:
+          - java.io.IOException
+          - java.net.ConnectException
+          - org.springframework.web.reactive.function.client.WebClientResponseException$ServiceUnavailable
+          - org.springframework.web.reactive.function.client.WebClientResponseException$GatewayTimeout
+    instances:
+      oidcDiscovery:
+        base-config: default
+      jwksFetch:
+        base-config: default
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,circuitbreakers,retries
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
 
 logging:
   level:
     io.github.larsw.keysethub: DEBUG
+    io.github.resilience4j: DEBUG

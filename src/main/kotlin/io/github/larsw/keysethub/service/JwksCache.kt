@@ -42,6 +42,12 @@ class JwksCache {
         }
     }
 
+    suspend fun getProviderNames(): List<String> {
+        return mutex.withLock {
+            providerCache.keys.toList()
+        }
+    }
+
     suspend fun getMergedJwkSet(): JWKSet {
         return mutex.withLock {
             val allKeys: List<JWK> = providerCache.values.flatMap { it.jwkSet.keys }
@@ -90,4 +96,3 @@ class JwksCache {
         }
     }
 }
-

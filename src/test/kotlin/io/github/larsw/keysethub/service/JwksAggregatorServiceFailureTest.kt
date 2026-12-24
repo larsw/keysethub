@@ -3,7 +3,7 @@ package io.github.larsw.keysethub.service
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock.*
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig
-import io.github.larsw.keysethub.KeysetHubApplication
+import io.github.larsw.keysethub.EntryPoint
 import io.github.larsw.keysethub.TestJwkData
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -12,7 +12,7 @@ import org.springframework.http.MediaType
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 
-@SpringBootTest(classes = [KeysetHubApplication::class])
+@SpringBootTest(classes = [EntryPoint::class])
 class JwksAggregatorServiceFailureTest(
     private val aggregatorService: JwksAggregatorService
 ) : FunSpec() {

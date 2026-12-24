@@ -3,21 +3,23 @@ package io.github.larsw.keysethub.controller
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock.*
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig
-import io.github.larsw.keysethub.KeysetHubApplication
+import io.github.larsw.keysethub.EntryPoint
 import io.github.larsw.keysethub.TestJwkData
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient
 import org.springframework.http.MediaType
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.web.reactive.server.WebTestClient
 import org.springframework.test.web.reactive.server.expectBody
 
+@AutoConfigureWebTestClient
 @SpringBootTest(
-    classes = [KeysetHubApplication::class],
+    classes = [EntryPoint::class],
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
 )
 class JwksControllerIntegrationTest(
@@ -101,7 +103,7 @@ class JwksControllerIntegrationTest(
                 .uri("/oauth2/jwks")
                 .exchange()
                 .expectStatus().isOk
-                .expectHeader().contentType("application/jwk-set+json")
+                .expectHeader().contentTypeCompatibleWith("application/jwk-set+json")
                 .expectBody<String>()
                 .consumeWith { result ->
                     val body = result.responseBody!!
@@ -130,7 +132,7 @@ class JwksControllerIntegrationTest(
                 .uri("/oauth2/jwks/test-provider-1")
                 .exchange()
                 .expectStatus().isOk
-                .expectHeader().contentType("application/jwk-set+json")
+                .expectHeader().contentTypeCompatibleWith("application/jwk-set+json")
                 .expectBody<String>()
                 .consumeWith { result ->
                     val body = result.responseBody!!

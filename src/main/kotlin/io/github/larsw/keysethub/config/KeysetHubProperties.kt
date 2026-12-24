@@ -11,6 +11,6 @@ data class KeysetHubProperties(
 
 data class OidcProvider(
     val name: String,
-    val url: String
+    val wellKnownUrl: String
 )
 

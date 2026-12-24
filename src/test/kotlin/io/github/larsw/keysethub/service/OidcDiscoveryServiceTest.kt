@@ -7,6 +7,8 @@ import com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig
 import io.github.larsw.keysethub.TestJwkData
 import io.github.larsw.keysethub.config.OidcProvider
 import io.github.larsw.keysethub.model.JwksFetchError
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry
+import io.github.resilience4j.retry.RetryRegistry
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -22,7 +24,11 @@ class OidcDiscoveryServiceTest : FunSpec({
     beforeTest {
         wireMockServer = WireMockServer(wireMockConfig().dynamicPort())
         wireMockServer.start()
-        service = OidcDiscoveryService(WebClient.builder())
+        service = OidcDiscoveryService(
+            WebClient.builder(),
+            CircuitBreakerRegistry.ofDefaults(),
+            RetryRegistry.ofDefaults()
+        )
     }
 
     afterTest {

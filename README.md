@@ -141,3 +141,7 @@ The tests use Kotest, with WireMock standing in for the OIDC providers.
 ## Contributing
 
 Before opening a pull request, run the tests, add tests for new features and update this README if behaviour changes. Code follows the Kotlin style guide.
+
+## License
+
+[MIT](LICENSE)

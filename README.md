@@ -131,12 +131,10 @@ The tests use Kotest, with WireMock standing in for the OIDC providers.
 
 ## Roadmap
 
-- Distributed caching (Redis)
-- Prometheus metrics export
-- Key rotation detection
-- Persistent fetch history
-- Grafana dashboards
-- Possibly a GraphQL API
+- [Distributed caching](https://github.com/larsw/keysethub/issues/1)
+- [Prometheus metrics export](https://github.com/larsw/keysethub/issues/2)
+- [Key rotation detection](https://github.com/larsw/keysethub/issues/3)
+- [Persistent fetch history](https://github.com/larsw/keysethub/issues/4)
 
 ## Contributing
 
